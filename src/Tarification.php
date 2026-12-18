@@ -1,0 +1,59 @@
+<?php
+declare(strict_types=1);
+
+namespace Bungalows;
+
+/** Calcul des prix d'un séjour (R5 à R12). */
+final class Tarification
+{
+    public function __construct(private readonly int $prixBase)
+    {
+    }
+
+    /**
+     * Prix d'une nuit : base × saison % × week-end %, divisé par 10 000,
+     * arrondi à l'ariary le plus proche.
+     */
+    public function prixNuit(string $nuit): int
+    {
+        return Arrondi::quotient(
+            $this->prixBase * Saison::coefficient($nuit) * Saison::weekEnd($nuit),
+            10_000,
+        );
+    }
+
+    /**
+     * Détail nuit par nuit d'un séjour.
+     *
+     * @return array<string, int> prix indexé par la date de la nuit
+     */
+    public function detail(string $arrivee, string $depart): array
+    {
+        $detail = [];
+        foreach (Dates::nuits($arrivee, $depart) as $nuit) {
+            $detail[$nuit] = $this->prixNuit($nuit);
+        }
+        return $detail;
+    }
+
+    /**
+     * Séjour minimal (R7) : 5 nuits si une nuit tombe du 24 décembre au
+     * 1er janvier, sinon 3 nuits si une nuit est de haute saison, sinon 1 nuit.
+     */
+    public function sejourMinimal(string $arrivee, string $depart): int
+    {
+        $nuits = Dates::nuits($arrivee, $depart);
+        foreach ($nuits as $nuit) {
+            $moisJour = substr($nuit, 5);
+            if (($moisJour >= '12-24' && $moisJour <= '12-31') || $moisJour === '01-01') {
+                return 5;
+            }
+        }
+        foreach ($nuits as $nuit) {
+            if (Saison::estHaute($nuit)) {
+                return 3;
+            }
+        }
+        return 1;
+    }
+}
