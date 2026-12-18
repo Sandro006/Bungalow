@@ -8,6 +8,8 @@ use Bungalows\Base;
 use Bungalows\Dates;
 use Bungalows\Demande;
 use Bungalows\Evaluation;
+use Bungalows\RefusException;
+use Bungalows\Reservation;
 use Bungalows\Sejour;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
@@ -104,7 +106,35 @@ Flight::route('POST /devis', function () {
 });
 
 // À AJOUTER ENSUITE (voir tp-etudiant.md) :
-//   POST /reserver       enregistre la réservation
 //   POST /annuler/@id    annule une réservation
+
+Flight::route('POST /reserver', function () {
+    $demande = demande();
+    try {
+        $reservation = Reservation::reserver(Base::ouvrir(), $demande);
+        page([
+            'saisie' => $demande->champs(),
+            'message' => [
+                'type' => 'ok',
+                'texte' => sprintf(
+                    'Réservation n°%d enregistrée : acompte de %s Ar versé.',
+                    $reservation['id'],
+                    number_format($reservation['devis']->acompte, 0, ',', ' '),
+                ),
+            ],
+        ]);
+    } catch (RefusException $e) {
+        page([
+            'saisie' => $demande->champs(),
+            'resultat' => [
+                'erreurs' => $e->erreurs,
+                'lignes' => [],
+                'detail' => [],
+                'reservable' => false,
+            ],
+            'message' => ['type' => 'erreur', 'texte' => 'Réservation refusée.'],
+        ]);
+    }
+});
 
 Flight::start();
