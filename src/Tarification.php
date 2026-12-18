@@ -93,4 +93,21 @@ final class Tarification
         }
         return $sejours >= 2 ? 5 : 0;
     }
+
+    /**
+     * Choix de la remise (R10) : les remises ne se cumulent pas, la plus forte
+     * gagne. À égalité de pourcentage, la longue durée est retenue.
+     *
+     * @return array{type: string, pourcentage: int}
+     */
+    public function choisirRemise(int $longueDuree, int $fidelite): array
+    {
+        if ($longueDuree > 0 && $longueDuree >= $fidelite) {
+            return ['type' => 'longue durée', 'pourcentage' => $longueDuree];
+        }
+        if ($fidelite > 0) {
+            return ['type' => 'fidélité', 'pourcentage' => $fidelite];
+        }
+        return ['type' => 'aucune', 'pourcentage' => 0];
+    }
 }
