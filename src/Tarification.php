@@ -56,4 +56,13 @@ final class Tarification
         }
         return 1;
     }
+
+    /** Pourcentage de remise de longue durée (R8) : 10 % dès 7 nuits, 15 % dès 14. */
+    public function pourcentageLongueDuree(int $nuits): int
+    {
+        if ($nuits >= 14) {
+            return 15;
+        }
+        return $nuits >= 7 ? 10 : 0;
+    }
 }
