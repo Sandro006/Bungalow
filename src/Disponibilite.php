@@ -15,22 +15,34 @@ final class Disponibilite
      * Deux périodes [a1, d1) et [a2, d2) se chevauchent si a1 < d2 ET a2 < d1 :
      * le jour du départ n'est pas une nuit, une arrivée le jour d'un départ passe.
      * Les fermetures utilisent exactement les mêmes bornes que les réservations.
+     *
+     * $ignorer permet d'écarter une réservation précise : utile pour modifier un
+     * séjour existant sans qu'il se bloque lui-même.
      */
-    public static function conflits(PDO $db, int $idBungalow, string $arrivee, string $depart): int
-    {
-        $reservation = $db->prepare(
-            "SELECT COUNT(*)
-               FROM reservation
-              WHERE id_bungalow = :bungalow
-                AND statut = 'CONFIRMEE'
-                AND arrivee < :depart
-                AND depart  > :arrivee"
-        );
-        $reservation->execute([
+    public static function conflits(
+        PDO $db,
+        int $idBungalow,
+        string $arrivee,
+        string $depart,
+        ?int $ignorer = null,
+    ): int {
+        $parametres = [
             'bungalow' => $idBungalow,
             'arrivee' => $arrivee,
             'depart' => $depart,
-        ]);
+        ];
+        $sql = "SELECT COUNT(*)
+                  FROM reservation
+                 WHERE id_bungalow = :bungalow
+                   AND statut = 'CONFIRMEE'
+                   AND arrivee < :depart
+                   AND depart  > :arrivee";
+        if ($ignorer !== null) {
+            $sql .= ' AND id <> :ignorer';
+            $parametres['ignorer'] = $ignorer;
+        }
+        $reservation = $db->prepare($sql);
+        $reservation->execute($parametres);
 
         $fermeture = $db->prepare(
             'SELECT COUNT(*)
@@ -49,8 +61,13 @@ final class Disponibilite
     }
 
     /** Vrai si au moins une nuit de la période est déjà prise. */
-    public static function occupe(PDO $db, int $idBungalow, string $arrivee, string $depart): bool
-    {
-        return self::conflits($db, $idBungalow, $arrivee, $depart) > 0;
+    public static function occupe(
+        PDO $db,
+        int $idBungalow,
+        string $arrivee,
+        string $depart,
+        ?int $ignorer = null,
+    ): bool {
+        return self::conflits($db, $idBungalow, $arrivee, $depart, $ignorer) > 0;
     }
 }
