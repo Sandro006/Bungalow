@@ -70,4 +70,22 @@ final class Disponibilite
     ): bool {
         return self::conflits($db, $idBungalow, $arrivee, $depart, $ignorer) > 0;
     }
+
+    /**
+     * Première arrivée libre à partir de $debut pour $nuits consécutives,
+     * ou null si aucune ne convient dans l'horizon d'un an.
+     */
+    public static function prochaineArrivee(PDO $db, int $idBungalow, int $nuits, string $debut): ?string
+    {
+        if ($nuits < 1 || Dates::lire($debut) === null) {
+            return null;
+        }
+        $horizon = Dates::ajouter($debut, 365);
+        for ($jour = $debut; $jour <= $horizon; $jour = Dates::ajouter($jour, 1)) {
+            if (!self::occupe($db, $idBungalow, $jour, Dates::ajouter($jour, $nuits))) {
+                return $jour;
+            }
+        }
+        return null;
+    }
 }
