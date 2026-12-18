@@ -1,2 +1,6 @@
 vendor/
 data/*.sqlite
+.env
+storage/logs/*.log
+storage/uploads/*
+!storage/uploads/.gitkeep
