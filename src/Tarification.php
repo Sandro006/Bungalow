@@ -35,4 +35,25 @@ final class Tarification
         }
         return $detail;
     }
+
+    /**
+     * Séjour minimal (R7) : 5 nuits si une nuit tombe du 24 décembre au
+     * 1er janvier, sinon 3 nuits si une nuit est de haute saison, sinon 1 nuit.
+     */
+    public function sejourMinimal(string $arrivee, string $depart): int
+    {
+        $nuits = Dates::nuits($arrivee, $depart);
+        foreach ($nuits as $nuit) {
+            $moisJour = substr($nuit, 5);
+            if (($moisJour >= '12-24' && $moisJour <= '12-31') || $moisJour === '01-01') {
+                return 5;
+            }
+        }
+        foreach ($nuits as $nuit) {
+            if (Saison::estHaute($nuit)) {
+                return 3;
+            }
+        }
+        return 1;
+    }
 }
