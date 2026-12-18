@@ -8,6 +8,7 @@ use Bungalows\Annulation;
 use Bungalows\Base;
 use Bungalows\Dates;
 use Bungalows\Demande;
+use Bungalows\Disponibilite;
 use Bungalows\Evaluation;
 use Bungalows\RefusException;
 use Bungalows\Reservation;
@@ -135,8 +136,21 @@ Flight::route('POST /reserver', function () {
     }
 });
 
-Flight::route('POST /annuler/@id', function ($id) {
-    try {
+Flight::route('POST /prochaine', function () {
+    $d = Flight::request()->data;
+    $nuits = max(1, (int) $d->nuits);
+    $debut = (string) $d->debut;
+    if (Dates::lire($debut) === null) {
+        page(['message' => ['type' => 'erreur', 'texte' => 'Date de début invalide.']]);
+        return;
+    }
+    $date = Disponibilite::prochaineArrivee(Base::ouvrir(), (int) $d->id_bungalow, $nuits, $debut);
+    page(['message' => $date === null
+        ? ['type' => 'erreur', 'texte' => 'Aucune arrivée libre dans l’horizon d’un an.']
+        : ['type' => 'ok', 'texte' => sprintf('Première arrivée libre : %s pour %d nuit(s).', $date, $nuits)]]);
+});
+
+Flight::route('POST /annuler/@id', function ($id) {    try {
         $resultat = Annulation::annuler(Base::ouvrir(), (int) $id, jourDuFormulaire());
         page([
             'message' => [
