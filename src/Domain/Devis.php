@@ -37,4 +37,24 @@ final class Devis
         }
         return $paires;
     }
+
+    /** @return array<string, mixed> représentation pour une réponse JSON */
+    public function versTableau(): array
+    {
+        return [
+            'nuits' => $this->nuits(),
+            'detail' => $this->detailPaires(),
+            'sous_total' => $this->sousTotal,
+            'remise' => [
+                'type' => $this->remiseType,
+                'pourcentage' => $this->remisePourcentage,
+                'montant' => $this->remise,
+            ],
+            'net' => $this->net,
+            'taxe' => $this->taxe,
+            'total' => $this->total,
+            'acompte' => $this->acompte,
+            'acompte_entier' => $this->acompteEntier,
+        ];
+    }
 }
