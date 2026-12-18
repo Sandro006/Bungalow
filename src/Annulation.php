@@ -9,16 +9,21 @@ final class Annulation
     /**
      * Pourcentage de pénalité selon le nombre de jours entre l'annulation et
      * l'arrivée. Plus l'annulation est tardive, plus la pénalité est forte.
+     * En haute saison (nuit d'arrivée), les seuils sont doublés (R14).
      */
-    public static function pourcentage(int $joursAvant): int
+    public static function pourcentage(int $joursAvant, bool $hauteSaison = false): int
     {
-        if ($joursAvant >= 14) {
+        $seuil0 = $hauteSaison ? 28 : 14;
+        $seuil30 = $hauteSaison ? 14 : 7;
+        $seuil70 = $hauteSaison ? 4 : 2;
+
+        if ($joursAvant >= $seuil0) {
             return 0;
         }
-        if ($joursAvant >= 7) {
+        if ($joursAvant >= $seuil30) {
             return 30;
         }
-        if ($joursAvant >= 2) {
+        if ($joursAvant >= $seuil70) {
             return 70;
         }
         return 100;
