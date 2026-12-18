@@ -5,11 +5,10 @@ declare(strict_types=1);
 require __DIR__ . '/../vendor/autoload.php';
 
 use Bungalows\Base;
-use Bungalows\Bungalow;
 use Bungalows\Dates;
 use Bungalows\Demande;
-use Bungalows\Disponibilite;
-use Bungalows\Validation;
+use Bungalows\Evaluation;
+use Bungalows\Sejour;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
 
@@ -55,29 +54,51 @@ function jourDuFormulaire(): string
     return Dates::lire($jour) !== null ? $jour : date('Y-m-d');
 }
 
+/**
+ * Traduit une évaluation en variables attendues par la vue.
+ *
+ * @return array{erreurs: list<string>, lignes: list<array{0: string, 1: int|string}>, detail: list<array{0: string, 1: int}>, reservable: bool}
+ */
+function resultatDevis(Evaluation $evaluation): array
+{
+    $lignes = [];
+    $detail = [];
+    $devis = $evaluation->devis;
+    if ($devis !== null) {
+        $lignes[] = ['Nuits', $devis->nuits() . ' nuit(s)'];
+        $lignes[] = ['Sous-total', $devis->sousTotal];
+        if ($devis->remise > 0) {
+            $lignes[] = [sprintf('Remise %s (%d %%)', $devis->remiseType, $devis->remisePourcentage), $devis->remise];
+        }
+        $lignes[] = ['Net', $devis->net];
+        $lignes[] = ['Taxe de séjour (payée sur place)', $devis->taxe];
+        $lignes[] = ['Total', $devis->total];
+        $lignes[] = [
+            $devis->acompteEntier ? 'Acompte (net entier, arrivée dans moins de 7 jours)' : 'Acompte à verser',
+            $devis->acompte,
+        ];
+        $detail = $devis->detailPaires();
+    }
+
+    return [
+        'erreurs' => $evaluation->erreurs,
+        'lignes' => $lignes,
+        'detail' => $detail,
+        'reservable' => $evaluation->acceptable(),
+    ];
+}
+
 Flight::route('GET /', fn () => page());
 
 Flight::route('POST /devis', function () {
     $demande = demande();
-    $db = Base::ouvrir();
-    $bungalow = Bungalow::trouver($db, $demande->idBungalow);
-    $erreurs = Validation::controler($demande, $bungalow);
-    if ($erreurs === []
-        && Disponibilite::occupe($db, $demande->idBungalow, $demande->arrivee, $demande->depart)
-    ) {
-        $erreurs[] = 'Bungalow indisponible : une réservation ou une fermeture couvre cette période.';
-    }
+    $evaluation = Sejour::evaluer(Base::ouvrir(), $demande);
 
     page([
         'saisie' => $demande->champs(),
-        'resultat' => [
-            'erreurs' => $erreurs,
-            'lignes' => [],
-            'detail' => [],
-            'reservable' => false,
-        ],
-        'message' => $erreurs === []
-            ? ['type' => 'ok', 'texte' => 'Demande acceptable.']
+        'resultat' => resultatDevis($evaluation),
+        'message' => $evaluation->acceptable()
+            ? ['type' => 'ok', 'texte' => 'Demande acceptable : devis calculé.']
             : ['type' => 'erreur', 'texte' => 'Demande refusée.'],
     ]);
 });
