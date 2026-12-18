@@ -46,4 +46,11 @@ final class Saison
     {
         return self::coefficient($nuit) === self::HAUTE;
     }
+
+    /** Coefficient de week-end : les nuits du vendredi et du samedi sont majorées. */
+    public static function weekEnd(string $nuit): int
+    {
+        $jour = (int) Dates::lire($nuit)->format('N'); // 5 = vendredi, 6 = samedi
+        return $jour === 5 || $jour === 6 ? self::WEEK_END : 100;
+    }
 }
