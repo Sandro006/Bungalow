@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace Bungalows;
+namespace Bungalows\Domain;
 
 /** Résultat de l'analyse d'une demande : refus éventuels et devis éventuel. */
 final class Evaluation

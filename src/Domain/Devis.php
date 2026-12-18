@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace Bungalows;
+namespace Bungalows\Domain;
 
 /** Résultat chiffré d'une demande de séjour. */
 final class Devis
@@ -36,5 +36,25 @@ final class Devis
             $paires[] = [$nuit, $prix];
         }
         return $paires;
+    }
+
+    /** @return array<string, mixed> représentation pour une réponse JSON */
+    public function versTableau(): array
+    {
+        return [
+            'nuits' => $this->nuits(),
+            'detail' => $this->detailPaires(),
+            'sous_total' => $this->sousTotal,
+            'remise' => [
+                'type' => $this->remiseType,
+                'pourcentage' => $this->remisePourcentage,
+                'montant' => $this->remise,
+            ],
+            'net' => $this->net,
+            'taxe' => $this->taxe,
+            'total' => $this->total,
+            'acompte' => $this->acompte,
+            'acompte_entier' => $this->acompteEntier,
+        ];
     }
 }

@@ -4,14 +4,14 @@ declare(strict_types=1);
 require __DIR__ . '/vendor/autoload.php';
 
 use Bungalows\Base;
-use Bungalows\Bungalow;
-use Bungalows\Demande;
-use Bungalows\Disponibilite;
-use Bungalows\Annulation;
-use Bungalows\RefusException;
-use Bungalows\Reservation;
-use Bungalows\Tarification;
-use Bungalows\Validation;
+use Bungalows\Models\Bungalow;
+use Bungalows\Domain\Demande;
+use Bungalows\Domain\RefusException;
+use Bungalows\Domain\Validation;
+use Bungalows\Services\DisponibiliteService;
+use Bungalows\Services\AnnulationService;
+use Bungalows\Services\ReservationService;
+use Bungalows\Services\TarificationService;
 
 $echecs = 0;
 $essais = 0;
@@ -80,13 +80,13 @@ $occupations = [
 ];
 foreach ($occupations as [$libelle, $champs, $occupe]) {
     $d = demande($champs);
-    verifier($libelle, $occupe, Disponibilite::occupe($db, $d->idBungalow, $d->arrivee, $d->depart));
+    verifier($libelle, $occupe, DisponibiliteService::occupe($db, $d->idBungalow, $d->arrivee, $d->depart));
 }
 
 // ---------- Niveau 2 : tarification ----------
 
-$vanille = new Tarification(180000);
-$baobab = new Tarification(250000);
+$vanille = new TarificationService(180000);
+$baobab = new TarificationService(250000);
 
 verifier('prix nuit jeudi 4 fev 2027', 180000, $vanille->prixNuit('2027-02-04'));
 verifier('prix nuit vendredi 5 fev 2027', 216000, $vanille->prixNuit('2027-02-05'));
@@ -173,20 +173,20 @@ verifier('sejour minimal 20 -> 23 dec 2027', 3, $vanille->sejourMinimal('2027-12
 
 $db = baseDemo();
 $d = demande(['id_bungalow' => 2, 'arrivee' => '2027-04-01', 'depart' => '2027-04-04', 'email' => 'client@exemple.mg']);
-$premiere = Reservation::reserver($db, $d);
+$premiere = ReservationService::reserver($db, $d);
 verifier('reservation : acompte enregistre', 184000, $premiere['devis']->acompte);
 $ligne = $db->query('SELECT net, taxe, verse, statut FROM reservation WHERE id = ' . $premiere['id'])->fetch();
 verifier('reservation : net en base', 612000, (int) $ligne['net']);
 verifier('reservation : taxe en base', 12000, (int) $ligne['taxe']);
 verifier('reservation : acompte verse', 184000, (int) $ligne['verse']);
 try {
-    Reservation::reserver($db, $d);
+    ReservationService::reserver($db, $d);
     verifier('double reservation refusee', true, false);
 } catch (RefusException) {
     verifier('double reservation refusee', true, true);
 }
-Annulation::annuler($db, $premiere['id'], '2027-03-01');
-$seconde = Reservation::reserver($db, $d);
+AnnulationService::annuler($db, $premiere['id'], '2027-03-01');
+$seconde = ReservationService::reserver($db, $d);
 verifier('reservation possible apres annulation', true, $seconde['id'] !== $premiere['id']);
 
 $casAnnulation = [
@@ -196,22 +196,22 @@ $casAnnulation = [
 ];
 foreach ($casAnnulation as [$jour, $penalite, $remboursement, $reste]) {
     $db = baseDemo();
-    $r = Annulation::annuler($db, 3, $jour);
+    $r = AnnulationService::annuler($db, 3, $jour);
     verifier("annulation $jour penalite", $penalite, $r['penalite']);
     verifier("annulation $jour remboursement", $remboursement, $r['remboursement']);
     verifier("annulation $jour reste du", $reste, $r['resteDu']);
 }
 
 $db = baseDemo();
-$r = Annulation::annuler($db, 3, '2026-12-27');
+$r = AnnulationService::annuler($db, 3, '2026-12-27');
 try {
-    Annulation::annuler($db, 3, '2026-12-28');
+    AnnulationService::annuler($db, 3, '2026-12-28');
     verifier('annulation deja annulee refusee', true, false);
 } catch (RefusException) {
     verifier('annulation deja annulee refusee', true, true);
 }
 try {
-    Annulation::annuler($db, 4, '2027-01-16');
+    AnnulationService::annuler($db, 4, '2027-01-16');
     verifier('annulation au depart refusee', true, false);
 } catch (RefusException) {
     verifier('annulation au depart refusee', true, true);
@@ -219,7 +219,7 @@ try {
 
 $db = baseDemo();
 $d = demande(['id_bungalow' => 2, 'arrivee' => '2027-08-10', 'depart' => '2027-08-15']);
-$ete = Reservation::reserver($db, $d);
+$ete = ReservationService::reserver($db, $d);
 verifier('ete : net', 1458000, $ete['devis']->net);
 verifier('ete : taxe', 20000, $ete['devis']->taxe);
 verifier('ete : acompte', 438000, $ete['devis']->acompte);
@@ -232,8 +232,8 @@ $casHaute = [
 ];
 foreach ($casHaute as [$jour, $penalite, $remboursement, $reste]) {
     $db = baseDemo();
-    $r = Reservation::reserver($db, demande(['id_bungalow' => 2, 'arrivee' => '2027-08-10', 'depart' => '2027-08-15']));
-    $a = Annulation::annuler($db, $r['id'], $jour);
+    $r = ReservationService::reserver($db, demande(['id_bungalow' => 2, 'arrivee' => '2027-08-10', 'depart' => '2027-08-15']));
+    $a = AnnulationService::annuler($db, $r['id'], $jour);
     verifier("haute saison $jour penalite", $penalite, $a['penalite']);
     verifier("haute saison $jour remboursement", $remboursement, $a['remboursement']);
     verifier("haute saison $jour reste du", $reste, $a['resteDu']);

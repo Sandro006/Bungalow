@@ -5,20 +5,18 @@ namespace Bungalows;
 
 use PDO;
 
-/** Connexion SQLite fournie aux étudiants. */
+/** Connexion SQLite de l'application. */
 final class Base
 {
-    private const RACINE = __DIR__ . '/..';
-
-    /** Base de l'application (fichier data/bungalows.sqlite), créée avec les données de démonstration au premier appel. */
+    /** Base de l'application, créée avec les données de démonstration au premier appel. */
     public static function ouvrir(): PDO
     {
-        $chemin = self::RACINE . '/data/bungalows.sqlite';
-        $nouvelle = !file_exists($chemin);
-        $db = self::connexion('sqlite:' . $chemin);
+        $config = require __DIR__ . '/Config/database.php';
+        $nouvelle = !file_exists($config['chemin']);
+        $db = self::connexion('sqlite:' . $config['chemin']);
         if ($nouvelle) {
-            $db->exec(file_get_contents(self::RACINE . '/schema.sql'));
-            $db->exec(file_get_contents(self::RACINE . '/seed.sql'));
+            $db->exec(file_get_contents($config['schema']));
+            $db->exec(file_get_contents($config['seed']));
         }
         return $db;
     }
@@ -26,8 +24,9 @@ final class Base
     /** Base vide en mémoire, avec le schéma seulement : sert aux tests. */
     public static function enMemoire(): PDO
     {
+        $config = require __DIR__ . '/Config/database.php';
         $db = self::connexion('sqlite::memory:');
-        $db->exec(file_get_contents(self::RACINE . '/schema.sql'));
+        $db->exec(file_get_contents($config['schema']));
         return $db;
     }
 

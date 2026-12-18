@@ -1,12 +1,15 @@
 <?php
 declare(strict_types=1);
 
-namespace Bungalows;
+namespace Bungalows\Services;
 
+use Bungalows\Domain\Dates;
+use Bungalows\Models\Fermeture;
+use Bungalows\Models\Reservation;
 use PDO;
 
 /** Disponibilité d'un bungalow sur une période (R2). */
-final class Disponibilite
+final class DisponibiliteService
 {
     /**
      * Nombre de séjours confirmés et de fermetures qui partagent au moins une
@@ -26,38 +29,8 @@ final class Disponibilite
         string $depart,
         ?int $ignorer = null,
     ): int {
-        $parametres = [
-            'bungalow' => $idBungalow,
-            'arrivee' => $arrivee,
-            'depart' => $depart,
-        ];
-        $sql = "SELECT COUNT(*)
-                  FROM reservation
-                 WHERE id_bungalow = :bungalow
-                   AND statut = 'CONFIRMEE'
-                   AND arrivee < :depart
-                   AND depart  > :arrivee";
-        if ($ignorer !== null) {
-            $sql .= ' AND id <> :ignorer';
-            $parametres['ignorer'] = $ignorer;
-        }
-        $reservation = $db->prepare($sql);
-        $reservation->execute($parametres);
-
-        $fermeture = $db->prepare(
-            'SELECT COUNT(*)
-               FROM fermeture
-              WHERE id_bungalow = :bungalow
-                AND debut < :depart
-                AND fin   > :arrivee'
-        );
-        $fermeture->execute([
-            'bungalow' => $idBungalow,
-            'arrivee' => $arrivee,
-            'depart' => $depart,
-        ]);
-
-        return (int) $reservation->fetchColumn() + (int) $fermeture->fetchColumn();
+        return Reservation::compterConflits($db, $idBungalow, $arrivee, $depart, $ignorer)
+            + Fermeture::compterConflits($db, $idBungalow, $arrivee, $depart);
     }
 
     /** Vrai si au moins une nuit de la période est déjà prise. */

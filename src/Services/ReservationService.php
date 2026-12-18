@@ -1,13 +1,17 @@
 <?php
 declare(strict_types=1);
 
-namespace Bungalows;
+namespace Bungalows\Services;
 
+use Bungalows\Domain\Demande;
+use Bungalows\Domain\Devis;
+use Bungalows\Domain\RefusException;
+use Bungalows\Models\Reservation as ReservationModel;
 use PDO;
 use Throwable;
 
 /** Enregistrement d'une réservation (R15). */
-final class Reservation
+final class ReservationService
 {
     /**
      * Refait tous les contrôles et le devis, puis insère la réservation dans
@@ -21,21 +25,13 @@ final class Reservation
     {
         $db->exec('BEGIN IMMEDIATE');
         try {
-            $evaluation = Sejour::evaluer($db, $demande);
+            $evaluation = SejourService::evaluer($db, $demande);
             if (!$evaluation->acceptable() || $evaluation->devis === null) {
                 throw new RefusException($evaluation->erreurs);
             }
             $devis = $evaluation->devis;
 
-            $requete = $db->prepare(
-                "INSERT INTO reservation
-                    (id_bungalow, nom_client, email, arrivee, depart, adultes, enfants,
-                     statut, net, taxe, verse, cree_le)
-                 VALUES
-                    (:id_bungalow, :nom_client, :email, :arrivee, :depart, :adultes, :enfants,
-                     'CONFIRMEE', :net, :taxe, :verse, :cree_le)"
-            );
-            $requete->execute([
+            $id = ReservationModel::inserer($db, [
                 'id_bungalow' => $demande->idBungalow,
                 'nom_client' => $demande->nomClient,
                 'email' => $demande->email,
@@ -48,7 +44,6 @@ final class Reservation
                 'verse' => $devis->acompte,
                 'cree_le' => $demande->jour,
             ]);
-            $id = (int) $db->lastInsertId();
 
             $db->exec('COMMIT');
             return ['id' => $id, 'devis' => $devis];
