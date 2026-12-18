@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace Bungalows;
+namespace Bungalows\Domain;
 
 /** Coefficients de saison et de week-end appliqués à une nuit (R5, R6). */
 final class Saison

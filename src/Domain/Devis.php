@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace Bungalows;
+namespace Bungalows\Domain;
 
 /** Résultat chiffré d'une demande de séjour. */
 final class Devis

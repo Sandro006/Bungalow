@@ -15,9 +15,9 @@ declare(strict_types=1);
 
 require __DIR__ . '/vendor/autoload.php';
 
-use Bungalows\Demande;
+use Bungalows\Domain\Demande;
 use Bungalows\Disponibilite;
-use Bungalows\RefusException;
+use Bungalows\Domain\RefusException;
 use Bungalows\Reservation;
 
 $chemin = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'bungalows-concurrence.sqlite';

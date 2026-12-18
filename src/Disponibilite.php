@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace Bungalows;
 
+use Bungalows\Domain\Dates;
 use PDO;
 
 /** Disponibilité d'un bungalow sur une période (R2). */

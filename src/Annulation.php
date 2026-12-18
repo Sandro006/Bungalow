@@ -3,6 +3,10 @@ declare(strict_types=1);
 
 namespace Bungalows;
 
+use Bungalows\Domain\Arrondi;
+use Bungalows\Domain\Dates;
+use Bungalows\Domain\RefusException;
+use Bungalows\Domain\Saison;
 use PDO;
 
 /** Annulation d'une réservation et calcul de la pénalité (R13, R14). */

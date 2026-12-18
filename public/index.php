@@ -6,11 +6,11 @@ require __DIR__ . '/../vendor/autoload.php';
 
 use Bungalows\Annulation;
 use Bungalows\Base;
-use Bungalows\Dates;
-use Bungalows\Demande;
+use Bungalows\Domain\Dates;
+use Bungalows\Domain\Demande;
+use Bungalows\Domain\Evaluation;
+use Bungalows\Domain\RefusException;
 use Bungalows\Disponibilite;
-use Bungalows\Evaluation;
-use Bungalows\RefusException;
 use Bungalows\Reservation;
 use Bungalows\Sejour;
 

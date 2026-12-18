@@ -3,6 +3,9 @@ declare(strict_types=1);
 
 namespace Bungalows;
 
+use Bungalows\Domain\Demande;
+use Bungalows\Domain\Devis;
+use Bungalows\Domain\RefusException;
 use PDO;
 use Throwable;
 

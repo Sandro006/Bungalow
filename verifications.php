@@ -5,13 +5,13 @@ require __DIR__ . '/vendor/autoload.php';
 
 use Bungalows\Base;
 use Bungalows\Bungalow;
-use Bungalows\Demande;
+use Bungalows\Domain\Demande;
+use Bungalows\Domain\RefusException;
+use Bungalows\Domain\Validation;
 use Bungalows\Disponibilite;
 use Bungalows\Annulation;
-use Bungalows\RefusException;
 use Bungalows\Reservation;
 use Bungalows\Tarification;
-use Bungalows\Validation;
 
 $echecs = 0;
 $essais = 0;
