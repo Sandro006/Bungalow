@@ -1,7 +1,7 @@
 # Journal d'usage de l'IA individuel
 
 **Nom et prénom :** MASONDAHY Dolph Sandro  
-**Numéro étudiant :** ETU4168  
+**Numéro étudiant :** ETU004168  
 **Binôme avec :** Tss
 
 ## Journal

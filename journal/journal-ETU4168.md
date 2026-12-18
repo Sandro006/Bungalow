@@ -1,7 +1,7 @@
 # Journal de bord individuel
 
 **Nom et prénom :** MASONDAHY Dolph Sandro  
-**Numéro étudiant :** ETU4168  
+**Numéro étudiant :** ETU004168  
 **Binôme avec :** tss
 
 ## Journal
