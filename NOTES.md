@@ -20,22 +20,51 @@ suivant (voir les relectures dans le journal).
 
 ## Architecture choisie
 
-| Classe | Rôle |
+```
+bungalows-nosy-be/
+├── app/views/accueil.php          page HTML
+├── public/
+│   ├── index.php                  point d'entrée unique
+│   ├── .htaccess
+│   └── assets/css/style.css
+├── src/
+│   ├── Config/                    app.php, database.php
+│   ├── Controllers/               Home (HTML) + API JSON
+│   ├── Domain/                    objets et règles métier
+│   ├── Helpers/                   response.php, validation.php
+│   ├── Middleware/                JsonMiddleware.php
+│   ├── Models/                    Bungalow, Fermeture, Reservation
+│   ├── Routes/                    web.php, api.php
+│   ├── Services/                  Disponibilite, Tarification, Sejour, Reservation, Annulation
+│   └── Base.php                   connexion SQLite
+├── storage/logs, storage/uploads
+├── concurrence.php, verifications.php
+├── bonus-declencheur.sql
+└── composer.json
+```
+
+| Élément | Rôle |
 |---|---|
-| `src/Demande.php` | Objet de la saisie : nuits, places occupées, champs à réafficher. Aucune règle métier. |
-| `src/Bungalow.php` | Chargement d'un bungalow par son numéro (capacité, prix de base). |
-| `src/Validation.php` | R1, R3, R4 : vraies dates, passé, ordre, 30 nuits, adulte, capacité. |
-| `src/Disponibilite.php` | R2 en SQL : réservations `CONFIRMEE`, fermetures, exclusion d'une réservation ; bonus A. |
-| `src/Saison.php` | Coefficients de saison et de week-end d'une nuit (R5, R6). |
-| `src/Arrondi.php` | Arrondis en entiers (0,5 vers le haut, millier supérieur), sans `float`. |
-| `src/Tarification.php` | Prix des nuits, séjour minimal, remises, taxe, acompte (R5 à R12). |
-| `src/Devis.php` | Résultat chiffré : détail, sous-total, remise, net, taxe, total, acompte. |
-| `src/Evaluation.php` | Résultat d'analyse : liste des refus et devis éventuel. |
-| `src/Sejour.php` | Ordre des contrôles : validité, puis minimum et disponibilité, puis devis. |
-| `src/RefusException.php` | Refus métier transportant plusieurs messages. |
-| `src/Reservation.php` | R15 : `BEGIN IMMEDIATE`, re-contrôle, insertion, `COMMIT`/`ROLLBACK`. |
-| `src/Annulation.php` | R13, R14 : barème, pénalité, remboursement, suppression logique. |
-| `public/index.php` | Routes courtes : la logique reste dans `src/`. |
+| `src/Controllers/HomeController.php` | Page HTML et actions du formulaire, rendues dans `app/views/accueil.php`. |
+| `src/Controllers/DevisController.php` | `POST /api/devis` : refus et devis en JSON. |
+| `src/Controllers/ReservationController.php` | `GET /api/reservations`, `POST /api/reservations` : JSON. |
+| `src/Controllers/AnnulationController.php` | `POST /api/reservations/@id/annulation` : JSON. |
+| `src/Controllers/BungalowController.php` | `GET /api/bungalows` et bonus A : JSON. |
+| `src/Models/Bungalow.php` | Chargement et liste des bungalows. |
+| `src/Models/Fermeture.php` | Fermetures qui chevauchent une période. |
+| `src/Models/Reservation.php` | Tout le SQL des réservations : conflits, séjours terminés, liste, insertion, annulation. |
+| `src/Services/DisponibiliteService.php` | R2 : somme des conflits réservations + fermetures ; bonus A. |
+| `src/Services/TarificationService.php` | Prix des nuits, séjour minimal, remises, taxe, acompte (R5 à R12). |
+| `src/Services/SejourService.php` | Ordre des contrôles : validité, minimum/disponibilité, devis. |
+| `src/Services/ReservationService.php` | R15 : `BEGIN IMMEDIATE`, re-contrôle, insertion, `COMMIT`/`ROLLBACK`. |
+| `src/Services/AnnulationService.php` | R13, R14 : barème, pénalité, remboursement, suppression logique. |
+| `src/Domain/` | `Dates`, `Arrondi`, `Saison`, `Demande`, `Devis`, `Evaluation`, `Validation`, `RefusException`. |
+| `src/Middleware/JsonMiddleware.php` | Sérialise les réponses et transforme les refus en 422 JSON. |
+| `src/Helpers/response.php` | `json()` et `vue()`. |
+| `src/Helpers/validation.php` | Lecture des champs, date du jour simulée, construction de la demande. |
+| `src/Routes/web.php`, `api.php` | Déclaration courte des routes HTML et JSON. |
+| `src/Config/app.php`, `database.php` | Chemins des vues, de la base, du schéma et du jeu de données. |
+| `public/index.php` | Point d'entrée : autoload, configuration, routes, `Flight::start()`. |
 | `concurrence.php` | Preuve de la double réservation sans verrou, puis du verrou. |
 | `verifications.php` | 96 essais : jeux d'essai du TP et cas limites. |
 | `bonus-declencheur.sql` | Bonus B : déclencheur `CHEVAUCHEMENT`. |
@@ -184,7 +213,7 @@ verrou au milieu d'une transaction. Les deux se complètent (défense en profond
 
 1. **Symptôme :** la page affichait « Nuits 7 Ar » au lieu de « 7 nuit(s) ».
 2. **Cause :** la vue formate tout entier comme un montant ; le nombre de nuits était passé en entier.
-3. **Correction :** passer une chaîne « 7 nuit(s) » depuis `resultatDevis`.
+3. **Correction :** passer une chaîne « 7 nuit(s) » depuis `HomeController::resultatDevis`.
 4. **Leçon :** un `int` PHP ne dit pas son unité métier ; l'affichage doit être explicite.
 5. **Vérification :** `curl` sur `/devis`, exemple B : sous-total 1 332 000 Ar, 7 nuits.
 
@@ -193,4 +222,12 @@ verrou au milieu d'une transaction. Les deux se complètent (défense en profond
 ```bash
 php verifications.php    # 96 essais, 0 échec
 php concurrence.php      # double réservation sans verrou, puis refus avec verrou
+
+# API JSON (serveur lancé sur localhost:8000)
+curl http://localhost:8000/api/bungalows
+curl -X POST http://localhost:8000/api/devis \
+  -d "id_bungalow=2&arrivee=2027-02-08&depart=2027-02-15&jour=2026-12-18&adultes=2&enfants=0&email=inconnu@exemple.mg"
+curl -X POST http://localhost:8000/api/reservations \
+  -d "id_bungalow=2&arrivee=2027-06-01&depart=2027-06-04&jour=2026-12-18&adultes=2&enfants=0&nom_client=API&email=api@exemple.mg"
+curl -X POST http://localhost:8000/api/reservations/11/annulation -d "jour=2027-05-01"
 ```

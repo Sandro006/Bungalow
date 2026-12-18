@@ -14,6 +14,7 @@
 | 4 | 13h34 | SubQ Savant 1.4 Free (OpenCode) | Barème d'annulation en haute saison | Modifiée | L'IA doublait les jours avant l'arrivée ; on double les seuils (13 jours → 70 %, pas 30 %) | Table de décision et cas de l'énoncé | `1ce34df` |
 | 5 | 13h22 | SubQ Savant 1.4 Free (OpenCode) | Écrire un script qui prouve la double réservation | Gardée | Deux connexions SQLite, `busy_timeout = 0` pour voir le verrou | `php concurrence.php` : 2 puis 1 réservation | `262afa1` |
 | 6 | 14h06 | SubQ Savant 1.4 Free (OpenCode) | Rédiger les notes et les journaux | Modifiée | Relecture et adaptation au dépôt d'un seul étudiant (ETU4168) | `php verifications.php` : 96 essais, 0 échec | `34a9492` |
+| 7 | 14h18 | SubQ Savant 1.4 Free (OpenCode) | Restructurer en MVC et exposer une API JSON | Modifiée | Couches Models/Services/Controllers/Routes ajoutées, page HTML conservée dans `app/views` | `php verifications.php` : 96 essais ; `curl` sur `/api/devis`, `/api/reservations`, `/api/reservations/11/annulation` | `e5c2f0e` |
 
 ## Bilan personnel (trois à cinq lignes)
 
