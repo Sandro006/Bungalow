@@ -4,6 +4,7 @@ declare(strict_types=1);
 // Lancer : php -S localhost:8000 -t public   (depuis le dossier du projet)
 require __DIR__ . '/../vendor/autoload.php';
 
+use Bungalows\Annulation;
 use Bungalows\Base;
 use Bungalows\Dates;
 use Bungalows\Demande;
@@ -105,9 +106,6 @@ Flight::route('POST /devis', function () {
     ]);
 });
 
-// À AJOUTER ENSUITE (voir tp-etudiant.md) :
-//   POST /annuler/@id    annule une réservation
-
 Flight::route('POST /reserver', function () {
     $demande = demande();
     try {
@@ -134,6 +132,27 @@ Flight::route('POST /reserver', function () {
             ],
             'message' => ['type' => 'erreur', 'texte' => 'Réservation refusée.'],
         ]);
+    }
+});
+
+Flight::route('POST /annuler/@id', function ($id) {
+    try {
+        $resultat = Annulation::annuler(Base::ouvrir(), (int) $id, jourDuFormulaire());
+        page([
+            'message' => [
+                'type' => 'ok',
+                'texte' => sprintf(
+                    'Réservation n°%d annulée : pénalité %s Ar (%d %%), remboursement %s Ar, reste dû %s Ar.',
+                    (int) $id,
+                    number_format($resultat['penalite'], 0, ',', ' '),
+                    $resultat['pourcentage'],
+                    number_format($resultat['remboursement'], 0, ',', ' '),
+                    number_format($resultat['resteDu'], 0, ',', ' '),
+                ),
+            ],
+        ]);
+    } catch (RefusException $e) {
+        page(['message' => ['type' => 'erreur', 'texte' => implode(' ', $e->erreurs)]]);
     }
 });
 
