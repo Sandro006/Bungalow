@@ -133,6 +133,10 @@ final class Tarification
         $montantRemise = Arrondi::pourcent($sousTotal, $remise['pourcentage']);
         $net = $sousTotal - $montantRemise;
         $taxe = 2000 * $demande->adultes * min($nuits, 7);
+        $acompteEntier = Dates::ecartJours($demande->jour, $demande->arrivee) < 7;
+        $acompte = $acompteEntier
+            ? $net
+            : min($net, Arrondi::millierSuperieur(Arrondi::pourcent($net, 30)));
 
         return new Devis(
             $detail,
@@ -143,6 +147,8 @@ final class Tarification
             $net,
             $taxe,
             $net + $taxe,
+            $acompte,
+            $acompteEntier,
         );
     }
 }

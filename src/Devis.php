@@ -18,6 +18,8 @@ final class Devis
         public readonly int $net,
         public readonly int $taxe,
         public readonly int $total,
+        public readonly int $acompte,
+        public readonly bool $acompteEntier,
     ) {
     }
 
