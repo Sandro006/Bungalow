@@ -16,6 +16,8 @@ final class Devis
         public readonly int $remisePourcentage,
         public readonly int $remise,
         public readonly int $net,
+        public readonly int $taxe,
+        public readonly int $total,
     ) {
     }
 

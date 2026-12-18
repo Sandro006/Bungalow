@@ -131,6 +131,8 @@ final class Tarification
             $this->pourcentageFidelite($db, $demande->email, $demande->jour, $hauteSaison),
         );
         $montantRemise = Arrondi::pourcent($sousTotal, $remise['pourcentage']);
+        $net = $sousTotal - $montantRemise;
+        $taxe = 2000 * $demande->adultes * min($nuits, 7);
 
         return new Devis(
             $detail,
@@ -138,7 +140,9 @@ final class Tarification
             $remise['type'],
             $remise['pourcentage'],
             $montantRemise,
-            $sousTotal - $montantRemise,
+            $net,
+            $taxe,
+            $net + $taxe,
         );
     }
 }
