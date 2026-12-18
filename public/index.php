@@ -8,6 +8,7 @@ use Bungalows\Base;
 use Bungalows\Bungalow;
 use Bungalows\Dates;
 use Bungalows\Demande;
+use Bungalows\Disponibilite;
 use Bungalows\Validation;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
@@ -58,8 +59,14 @@ Flight::route('GET /', fn () => page());
 
 Flight::route('POST /devis', function () {
     $demande = demande();
-    $bungalow = Bungalow::trouver(Base::ouvrir(), $demande->idBungalow);
+    $db = Base::ouvrir();
+    $bungalow = Bungalow::trouver($db, $demande->idBungalow);
     $erreurs = Validation::controler($demande, $bungalow);
+    if ($erreurs === []
+        && Disponibilite::occupe($db, $demande->idBungalow, $demande->arrivee, $demande->depart)
+    ) {
+        $erreurs[] = 'Bungalow indisponible : une réservation ou une fermeture couvre cette période.';
+    }
 
     page([
         'saisie' => $demande->champs(),
