@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace Bungalows;
+namespace Bungalows\Models;
 
 use PDO;
 
@@ -31,5 +31,11 @@ final class Bungalow
             (int) $ligne['capacite'],
             (int) $ligne['prix_base'],
         );
+    }
+
+    /** @return list<array{id: int|string, nom: string, capacite: int|string, prix_base: int|string}> */
+    public static function liste(PDO $db): array
+    {
+        return $db->query('SELECT id, nom, capacite, prix_base FROM bungalow ORDER BY id')->fetchAll();
     }
 }

@@ -7,6 +7,7 @@ use Bungalows\Domain\Arrondi;
 use Bungalows\Domain\Dates;
 use Bungalows\Domain\RefusException;
 use Bungalows\Domain\Saison;
+use Bungalows\Models\Reservation as ReservationModel;
 use PDO;
 
 /** Annulation d'une réservation et calcul de la pénalité (R13, R14). */
@@ -48,10 +49,8 @@ final class Annulation
             throw new RefusException(["La date d'annulation n'est pas valide."]);
         }
 
-        $requete = $db->prepare('SELECT * FROM reservation WHERE id = :id');
-        $requete->execute(['id' => $id]);
-        $reservation = $requete->fetch();
-        if ($reservation === false) {
+        $reservation = ReservationModel::trouver($db, $id);
+        if ($reservation === null) {
             throw new RefusException(['Réservation inconnue.']);
         }
         if ($reservation['statut'] !== 'CONFIRMEE') {
@@ -69,21 +68,7 @@ final class Annulation
         $remboursement = max(0, $verse - $penalite);
         $resteDu = max(0, $penalite - $verse);
 
-        $maj = $db->prepare(
-            "UPDATE reservation
-                SET statut = 'ANNULEE',
-                    penalite = :penalite,
-                    remboursement = :remboursement,
-                    annulee_le = :jour
-              WHERE id = :id AND statut = 'CONFIRMEE'"
-        );
-        $maj->execute([
-            'penalite' => $penalite,
-            'remboursement' => $remboursement,
-            'jour' => $jour,
-            'id' => $id,
-        ]);
-        if ($maj->rowCount() !== 1) {
+        if (!ReservationModel::annuler($db, $id, $penalite, $remboursement, $jour)) {
             throw new RefusException(['Cette réservation vient d\'être annulée.']);
         }
 

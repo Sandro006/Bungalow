@@ -11,6 +11,8 @@ use Bungalows\Domain\Demande;
 use Bungalows\Domain\Evaluation;
 use Bungalows\Domain\RefusException;
 use Bungalows\Disponibilite;
+use Bungalows\Models\Bungalow;
+use Bungalows\Models\Reservation as ReservationModel;
 use Bungalows\Reservation;
 use Bungalows\Sejour;
 
@@ -27,8 +29,8 @@ function page(array $extra = []): void
 {
     $db = Base::ouvrir();
     Flight::render('accueil', $extra + [
-        'bungalows' => $db->query('SELECT * FROM bungalow ORDER BY id')->fetchAll(),
-        'reservations' => $db->query('SELECT r.*, b.nom AS bungalow FROM reservation r JOIN bungalow b ON b.id = r.id_bungalow ORDER BY r.arrivee, r.id')->fetchAll(),
+        'bungalows' => Bungalow::liste($db),
+        'reservations' => ReservationModel::liste($db),
         'jour' => jourDuFormulaire(),
         'saisie' => [],
         'resultat' => null,

@@ -8,6 +8,7 @@ use Bungalows\Domain\Dates;
 use Bungalows\Domain\Demande;
 use Bungalows\Domain\Devis;
 use Bungalows\Domain\Saison;
+use Bungalows\Models\Reservation;
 use PDO;
 
 /** Calcul des prix d'un séjour (R5 à R12). */
@@ -83,15 +84,7 @@ final class Tarification
         if ($hauteSaison) {
             return 0;
         }
-        $requete = $db->prepare(
-            "SELECT COUNT(*)
-               FROM reservation
-              WHERE statut = 'CONFIRMEE'
-                AND depart <= :jour
-                AND lower(trim(email)) = lower(trim(:email))"
-        );
-        $requete->execute(['jour' => $jour, 'email' => $email]);
-        $sejours = (int) $requete->fetchColumn();
+        $sejours = Reservation::compterTermines($db, $email, $jour);
 
         if ($sejours >= 5) {
             return 8;

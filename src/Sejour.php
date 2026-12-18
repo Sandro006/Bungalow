@@ -6,6 +6,7 @@ namespace Bungalows;
 use Bungalows\Domain\Demande;
 use Bungalows\Domain\Evaluation;
 use Bungalows\Domain\Validation;
+use Bungalows\Models\Bungalow;
 use PDO;
 
 /** Analyse complète d'une demande de séjour : validité, minimum, disponibilité, devis. */

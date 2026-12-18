@@ -6,6 +6,7 @@ namespace Bungalows;
 use Bungalows\Domain\Demande;
 use Bungalows\Domain\Devis;
 use Bungalows\Domain\RefusException;
+use Bungalows\Models\Reservation as ReservationModel;
 use PDO;
 use Throwable;
 
@@ -30,15 +31,7 @@ final class Reservation
             }
             $devis = $evaluation->devis;
 
-            $requete = $db->prepare(
-                "INSERT INTO reservation
-                    (id_bungalow, nom_client, email, arrivee, depart, adultes, enfants,
-                     statut, net, taxe, verse, cree_le)
-                 VALUES
-                    (:id_bungalow, :nom_client, :email, :arrivee, :depart, :adultes, :enfants,
-                     'CONFIRMEE', :net, :taxe, :verse, :cree_le)"
-            );
-            $requete->execute([
+            $id = ReservationModel::inserer($db, [
                 'id_bungalow' => $demande->idBungalow,
                 'nom_client' => $demande->nomClient,
                 'email' => $demande->email,
@@ -51,7 +44,6 @@ final class Reservation
                 'verse' => $devis->acompte,
                 'cree_le' => $demande->jour,
             ]);
-            $id = (int) $db->lastInsertId();
 
             $db->exec('COMMIT');
             return ['id' => $id, 'devis' => $devis];

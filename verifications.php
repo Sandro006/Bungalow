@@ -4,7 +4,7 @@ declare(strict_types=1);
 require __DIR__ . '/vendor/autoload.php';
 
 use Bungalows\Base;
-use Bungalows\Bungalow;
+use Bungalows\Models\Bungalow;
 use Bungalows\Domain\Demande;
 use Bungalows\Domain\RefusException;
 use Bungalows\Domain\Validation;

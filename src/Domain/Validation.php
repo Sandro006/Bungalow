@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace Bungalows\Domain;
 
-use Bungalows\Bungalow;
+use Bungalows\Models\Bungalow;
 
 /** Règles de validité d'une demande de séjour (R1, R3, R4). */
 final class Validation
