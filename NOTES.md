@@ -3,8 +3,8 @@
 **Binôme :** MASONDAHY Dolph Sandro (ETU4168) et second membre non renseigné
 **Groupe / classe :** à compléter
 
-> Le dépôt fourni ne contient qu'un journal (ETU4168). Les deux parties du TP
-> décrites dans l'énoncé ont été implémentées et relues dans ce dépôt.
+> Le dépôt fourni ne contient qu'un journal (ETU4168), Les deux parties du TP
+> décrites dans l'énoncé ont été implémentées et relues dans ce dépôt
 
 ## Répartition du travail
 
@@ -14,9 +14,9 @@
 | 2 | Saisons, week-end, séjour minimal (R5 à R7) | Remises, taxe, acompte (R8 à R12) |
 | 3 | Annulation (R13, R14) | Réservation sûre (R15) |
 
-Répartition prévue par l'énoncé. Le second membre n'étant pas renseigné dans le
+Répartition prévue par l'énoncé, Le second membre n'étant pas renseigné dans le
 dépôt, chaque partie a été relue par la même personne avant de passer au niveau
-suivant (voir les relectures dans le journal).
+suivant (voir les relectures dans le journal)
 
 ## Architecture choisie
 
@@ -45,29 +45,29 @@ bungalows-nosy-be/
 
 | Élément | Rôle |
 |---|---|
-| `src/Controllers/HomeController.php` | Page HTML et actions du formulaire, rendues dans `app/views/accueil.php`. |
-| `src/Controllers/DevisController.php` | `POST /api/devis` : refus et devis en JSON. |
-| `src/Controllers/ReservationController.php` | `GET /api/reservations`, `POST /api/reservations` : JSON. |
-| `src/Controllers/AnnulationController.php` | `POST /api/reservations/@id/annulation` : JSON. |
-| `src/Controllers/BungalowController.php` | `GET /api/bungalows` et bonus A : JSON. |
-| `src/Models/Bungalow.php` | Chargement et liste des bungalows. |
-| `src/Models/Fermeture.php` | Fermetures qui chevauchent une période. |
-| `src/Models/Reservation.php` | Tout le SQL des réservations : conflits, séjours terminés, liste, insertion, annulation. |
-| `src/Services/DisponibiliteService.php` | R2 : somme des conflits réservations + fermetures ; bonus A. |
-| `src/Services/TarificationService.php` | Prix des nuits, séjour minimal, remises, taxe, acompte (R5 à R12). |
-| `src/Services/SejourService.php` | Ordre des contrôles : validité, minimum/disponibilité, devis. |
-| `src/Services/ReservationService.php` | R15 : `BEGIN IMMEDIATE`, re-contrôle, insertion, `COMMIT`/`ROLLBACK`. |
-| `src/Services/AnnulationService.php` | R13, R14 : barème, pénalité, remboursement, suppression logique. |
-| `src/Domain/` | `Dates`, `Arrondi`, `Saison`, `Demande`, `Devis`, `Evaluation`, `Validation`, `RefusException`. |
-| `src/Middleware/JsonMiddleware.php` | Sérialise les réponses et transforme les refus en 422 JSON. |
-| `src/Helpers/response.php` | `json()` et `vue()`. |
-| `src/Helpers/validation.php` | Lecture des champs, date du jour simulée, construction de la demande. |
-| `src/Routes/web.php`, `api.php` | Déclaration courte des routes HTML et JSON. |
-| `src/Config/app.php`, `database.php` | Chemins des vues, de la base, du schéma et du jeu de données. |
-| `public/index.php` | Point d'entrée : autoload, configuration, routes, `Flight::start()`. |
-| `concurrence.php` | Preuve de la double réservation sans verrou, puis du verrou. |
-| `verifications.php` | 96 essais : jeux d'essai du TP et cas limites. |
-| `bonus-declencheur.sql` | Bonus B : déclencheur `CHEVAUCHEMENT`. |
+| `src/Controllers/HomeController.php` | Page HTML et actions du formulaire, rendues dans `app/views/accueil.php` |
+| `src/Controllers/DevisController.php` | `POST /api/devis` : refus et devis en JSON |
+| `src/Controllers/ReservationController.php` | `GET /api/reservations`, `POST /api/reservations` : JSON |
+| `src/Controllers/AnnulationController.php` | `POST /api/reservations/@id/annulation` : JSON |
+| `src/Controllers/BungalowController.php` | `GET /api/bungalows` et bonus A : JSON |
+| `src/Models/Bungalow.php` | Chargement et liste des bungalows |
+| `src/Models/Fermeture.php` | Fermetures qui chevauchent une période |
+| `src/Models/Reservation.php` | Tout le SQL des réservations : conflits, séjours terminés, liste, insertion, annulation |
+| `src/Services/DisponibiliteService.php` | R2 : somme des conflits réservations + fermetures ; bonus A |
+| `src/Services/TarificationService.php` | Prix des nuits, séjour minimal, remises, taxe, acompte (R5 à R12) |
+| `src/Services/SejourService.php` | Ordre des contrôles : validité, minimum/disponibilité, devis |
+| `src/Services/ReservationService.php` | R15 : `BEGIN IMMEDIATE`, re-contrôle, insertion, `COMMIT`/`ROLLBACK` |
+| `src/Services/AnnulationService.php` | R13, R14 : barème, pénalité, remboursement, suppression logique |
+| `src/Domain/` | `Dates`, `Arrondi`, `Saison`, `Demande`, `Devis`, `Evaluation`, `Validation`, `RefusException` |
+| `src/Middleware/JsonMiddleware.php` | Sérialise les réponses et transforme les refus en 422 JSON |
+| `src/Helpers/response.php` | `json()` et `vue()` |
+| `src/Helpers/validation.php` | Lecture des champs, date du jour simulée, construction de la demande |
+| `src/Routes/web.php`, `api.php` | Déclaration courte des routes HTML et JSON |
+| `src/Config/app.php`, `database.php` | Chemins des vues, de la base, du schéma et du jeu de données |
+| `public/index.php` | Point d'entrée : autoload, configuration, routes, `Flight::start()` |
+| `concurrence.php` | Preuve de la double réservation sans verrou, puis du verrou |
+| `verifications.php` | 96 essais : jeux d'essai du TP et cas limites |
+| `bonus-declencheur.sql` | Bonus B : déclencheur `CHEVAUCHEMENT` |
 
 ## Ordre de calcul du devis
 
@@ -104,8 +104,8 @@ nuits → prix de chaque nuit → sous-total
 | 0 à 1 | 100 % | 100 % |
 | Arrivée dépassée | 100 % | 100 % |
 
-La « haute saison » se lit sur la **nuit d'arrivée** uniquement (R14). En cas de
-doute, le pourcentage se calcule avec `Annulation::pourcentage($joursAvant, $hauteSaison)`.
+La « haute saison » se lit sur la **nuit d'arrivée** uniquement (R14), En cas de
+doute, le pourcentage se calcule avec `Annulation::pourcentage($joursAvant, $hauteSaison)`
 
 ## Réponses aux questions
 
@@ -118,49 +118,49 @@ doute, le pourcentage se calcule avec `Annulation::pourcentage($joursAvant, $hau
 | 10 → 20 janvier | 12 → 13 janvier | Oui |
 | 10 → 12 janvier | 10 → 12 janvier | Oui |
 
-Condition unique : `arrivee1 < depart2 ET arrivee2 < depart1`.
+Condition unique : `arrivee1 < depart2 ET arrivee2 < depart1`
 
 Sur une droite, deux segments `[a1, d1)` et `[a2, d2)` se chevauchent si le début
-de l'un est avant la fin de l'autre, dans les deux sens. Le jour du départ est
-exclu, d'où les comparaisons strictes.
+de l'un est avant la fin de l'autre, dans les deux sens, Le jour du départ est
+exclu, d'où les comparaisons strictes
 
 ### Question 2
 
 Une arrivée le jour d'un départ doit être acceptée parce que le jour du départ
-n'est **pas** une nuit : le bungalow est libre le soir même. Dans la vie réelle,
+n'est **pas** une nuit : le bungalow est libre le soir même, Dans la vie réelle,
 un client quitte le bungalow le matin (check-out) et le suivant arrive
-l'après-midi (check-in) : la nuit à venir n'est occupée par personne.
+l'après-midi (check-in) : la nuit à venir n'est occupée par personne
 
 ### Question 3
 
 - Exemple C : la remise de fidélité **existe** (8 %), mais R10 interdit de la
-  cumuler avec la remise de longue durée (10 %). La plus forte gagne : 10 %.
+  cumuler avec la remise de longue durée (10 %), La plus forte gagne : 10 %
 - Exemple E : la remise de fidélité est **inexistante** (0 %) car une nuit du
-  séjour est de haute saison (R9). Elle ne participe même pas à la comparaison.
+  séjour est de haute saison (R9), Elle ne participe même pas à la comparaison
 
 « Non cumulable » suppose les deux remises présentes ; « non applicable » signifie
-que l'une des deux n'est pas calculable dans ce contexte.
+que l'une des deux n'est pas calculable dans ce contexte
 
 ### Question 4
 
 Pour F (Baobab, 14 nuits, 2 adultes), la taxe se compte sur les **7 premières
-nuits seulement** : 2 adultes × 2 000 Ar × 7 = 28 000 Ar. Les 7 nuits suivantes
-ne sont pas taxées, et les enfants sont exonérés.
+nuits seulement** : 2 adultes × 2 000 Ar × 7 = 28 000 Ar, Les 7 nuits suivantes
+ne sont pas taxées, et les enfants sont exonérés
 
 ### Question 5
 
 Le 14 juillet est en saison moyenne : 13 jours avant l'arrivée tombe dans
-« 7 à 13 jours » → 30 %. Le 15 juillet est en haute saison : les seuils sont
-doublés, 13 jours tombe dans « 4 à 13 jours » → 70 %. Seule la nuit d'arrivée
-décide de la haute saison (R14), pas le reste du séjour.
+« 7 à 13 jours » → 30 %, Le 15 juillet est en haute saison : les seuils sont
+doublés, 13 jours tombe dans « 4 à 13 jours » → 70 %, Seule la nuit d'arrivée
+décide de la haute saison (R14), pas le reste du séjour
 
 ### Question 6
 
 Une suppression physique (`DELETE`) effacerait l'historique de la réservation :
 on perdrait notamment (1) la pénalité et le remboursement calculés, et
 (2) la date d'annulation et le statut `ANNULEE` (donc la trace de ce qui s'est
-passé pour la gérante et pour le client). La ligne conservée sert aussi de
-justificatif comptable. Une suppression logique garde toutes ces informations.
+passé pour la gérante et pour le client), La ligne conservée sert aussi de
+justificatif comptable, Une suppression logique garde toutes ces informations
 
 ### Question 7
 
@@ -187,35 +187,35 @@ B : SELECT → 1 conflit      → refus
 ```
 
 Les deux étapes « vérifier » et « insérer » forment ainsi une seule section
-critique : un seul écrivain à la fois (R15).
+critique : un seul écrivain à la fois (R15)
 
 ## Bonus A
 
 `Disponibilite::prochaineArrivee($db, $idBungalow, $nuits, $debut)` avance jour
 après jour (horizon d'un an) et retourne la première arrivée dont toutes les
-nuits sont libres, ou `null`. Exemple : Ylang, 3 nuits, à partir du 10 janvier
-2027 → 16 janvier, car Rakoto occupe jusqu'au 14 et Rasoa du 14 au 16.
+nuits sont libres, ou `null`, Exemple : Ylang, 3 nuits, à partir du 10 janvier
+2027 → 16 janvier, car Rakoto occupe jusqu'au 14 et Rasoa du 14 au 16
 
 ## Bonus B
 
 `bonus-declencheur.sql` refuse un `INSERT` (ou une modification) de réservation
 `CONFIRMEE` qui chevaucherait une autre réservation `CONFIRMEE` du même
-bungalow, même hors de l'application. Démonstration avec deux `INSERT` directs :
-le premier passe, le second est refusé avec `CHEVAUCHEMENT`.
+bungalow, même hors de l'application, Démonstration avec deux `INSERT` directs :
+le premier passe, le second est refusé avec `CHEVAUCHEMENT`
 
 Le déclencheur rend-il `BEGIN IMMEDIATE` inutile ? Non : il protège
 l'invariant de chevauchement au niveau de la base, mais il ne remplace pas la
 section critique de l'application (contrôle, calcul du devis, insertion) et il
 ne gère pas les fermetures. `BEGIN IMMEDIATE` évite en plus les erreurs de
-verrou au milieu d'une transaction. Les deux se complètent (défense en profondeur).
+verrou au milieu d'une transaction, Les deux se complètent (défense en profondeur)
 
 ## Bogue le plus instructif
 
-1. **Symptôme :** la page affichait « Nuits 7 Ar » au lieu de « 7 nuit(s) ».
-2. **Cause :** la vue formate tout entier comme un montant ; le nombre de nuits était passé en entier.
-3. **Correction :** passer une chaîne « 7 nuit(s) » depuis `HomeController::resultatDevis`.
-4. **Leçon :** un `int` PHP ne dit pas son unité métier ; l'affichage doit être explicite.
-5. **Vérification :** `curl` sur `/devis`, exemple B : sous-total 1 332 000 Ar, 7 nuits.
+1. **Symptôme :** la page affichait « Nuits 7 Ar » au lieu de « 7 nuit(s) »
+2. **Cause :** la vue formate tout entier comme un montant ; le nombre de nuits était passé en entier
+3. **Correction :** passer une chaîne « 7 nuit(s) » depuis `HomeController::resultatDevis`
+4. **Leçon :** un `int` PHP ne dit pas son unité métier ; l'affichage doit être explicite
+5. **Vérification :** `curl` sur `/devis`, exemple B : sous-total 1 332 000 Ar, 7 nuits
 
 ## Vérifications
 
