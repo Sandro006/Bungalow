@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace Bungalows;
 
+use PDO;
+
 /** Calcul des prix d'un séjour (R5 à R12). */
 final class Tarification
 {
@@ -64,5 +66,31 @@ final class Tarification
             return 15;
         }
         return $nuits >= 7 ? 10 : 0;
+    }
+
+    /**
+     * Pourcentage de remise de fidélité (R9) : 5 % dès 2 séjours terminés,
+     * 8 % dès 5. Elle ne s'applique pas si une nuit du séjour est de haute
+     * saison. Le courriel identifie le client, majuscules et espaces ignorés.
+     */
+    public function pourcentageFidelite(PDO $db, string $email, string $jour, bool $hauteSaison): int
+    {
+        if ($hauteSaison) {
+            return 0;
+        }
+        $requete = $db->prepare(
+            "SELECT COUNT(*)
+               FROM reservation
+              WHERE statut = 'CONFIRMEE'
+                AND depart <= :jour
+                AND lower(trim(email)) = lower(trim(:email))"
+        );
+        $requete->execute(['jour' => $jour, 'email' => $email]);
+        $sejours = (int) $requete->fetchColumn();
+
+        if ($sejours >= 5) {
+            return 8;
+        }
+        return $sejours >= 2 ? 5 : 0;
     }
 }
