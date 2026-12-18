@@ -24,7 +24,12 @@ final class HomeController
 {
     public function index(): void
     {
-        $this->afficher();
+        $this->afficherAccueil();
+    }
+
+    public function devisForm(): void
+    {
+        $this->afficherDevis();
     }
 
     public function devis(): void
@@ -32,7 +37,7 @@ final class HomeController
         $demande = demande();
         $evaluation = SejourService::evaluer(Base::ouvrir(), $demande);
 
-        $this->afficher([
+        $this->afficherDevis([
             'saisie' => $demande->champs(),
             'resultat' => $this->resultatDevis($evaluation),
             'message' => $evaluation->acceptable()
@@ -46,8 +51,7 @@ final class HomeController
         $demande = demande();
         try {
             $reservation = ReservationService::reserver(Base::ouvrir(), $demande);
-            $this->afficher([
-                'saisie' => $demande->champs(),
+            $this->afficherAccueil([
                 'message' => [
                     'type' => 'ok',
                     'texte' => sprintf(
@@ -58,7 +62,7 @@ final class HomeController
                 ],
             ]);
         } catch (RefusException $e) {
-            $this->afficher([
+            $this->afficherDevis([
                 'saisie' => $demande->champs(),
                 'resultat' => [
                     'erreurs' => $e->erreurs,
@@ -75,7 +79,7 @@ final class HomeController
     {
         try {
             $resultat = AnnulationService::annuler(Base::ouvrir(), $id, jour());
-            $this->afficher([
+            $this->afficherAccueil([
                 'message' => [
                     'type' => 'ok',
                     'texte' => sprintf(
@@ -89,41 +93,83 @@ final class HomeController
                 ],
             ]);
         } catch (RefusException $e) {
-            $this->afficher(['message' => ['type' => 'erreur', 'texte' => implode(' ', $e->erreurs)]]);
+            $this->afficherAccueil(['message' => ['type' => 'erreur', 'texte' => implode(' ', $e->erreurs)]]);
         }
+    }
+
+    public function prochaineForm(): void
+    {
+        $this->afficherProchaine();
     }
 
     public function prochaine(): void
     {
+        $idBungalow = (int) champ('id_bungalow', 1);
         $nuits = max(1, (int) champ('nuits', 1));
         $debut = (string) champ('debut', '');
         if (Dates::lire($debut) === null) {
-            $this->afficher(['message' => ['type' => 'erreur', 'texte' => 'Date de début invalide.']]);
+            $this->afficherProchaine([
+                'idBungalow' => $idBungalow,
+                'nuits' => $nuits,
+                'debut' => $debut,
+                'message' => ['type' => 'erreur', 'texte' => 'Date de début invalide.'],
+            ]);
             return;
         }
         $date = DisponibiliteService::prochaineArrivee(
             Base::ouvrir(),
-            (int) champ('id_bungalow', 0),
+            $idBungalow,
             $nuits,
             $debut,
         );
-        $this->afficher([
+        $this->afficherProchaine([
+            'idBungalow' => $idBungalow,
+            'nuits' => $nuits,
+            'debut' => $debut,
             'message' => $date === null
                 ? ['type' => 'erreur', 'texte' => 'Aucune arrivée libre dans l’horizon d’un an.']
                 : ['type' => 'ok', 'texte' => sprintf('Première arrivée libre : %s pour %d nuit(s).', $date, $nuits)],
         ]);
     }
 
-    /** Affiche la page avec les valeurs par défaut et les données de la base. */
-    private function afficher(array $extra = []): void
+    /** Affiche la page d'accueil (liste des réservations uniquement). */
+    private function afficherAccueil(array $extra = []): void
     {
         $db = Base::ouvrir();
         vue('accueil', $extra + [
-            'bungalows' => Bungalow::liste($db),
+            'pageActive' => 'accueil',
             'reservations' => ReservationModel::liste($db),
+            'jour' => jour(),
+            'message' => null,
+        ]);
+    }
+
+    /** Affiche la page dédiée au formulaire de séjour et au devis. */
+    private function afficherDevis(array $extra = []): void
+    {
+        $db = Base::ouvrir();
+        vue('devis', $extra + [
+            'pageActive' => 'devis',
+            'bungalows' => Bungalow::liste($db),
             'jour' => jour(),
             'saisie' => [],
             'resultat' => null,
+            'message' => null,
+        ]);
+    }
+
+    /** Affiche la page dédiée à la recherche de prochaine arrivée libre. */
+    private function afficherProchaine(array $extra = []): void
+    {
+        $db = Base::ouvrir();
+        $jourCourant = jour();
+        vue('prochaine', $extra + [
+            'pageActive' => 'prochaine',
+            'bungalows' => Bungalow::liste($db),
+            'jour' => $jourCourant,
+            'idBungalow' => 1,
+            'nuits' => 3,
+            'debut' => $jourCourant,
             'message' => null,
         ]);
     }
