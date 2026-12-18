@@ -2,7 +2,7 @@
 
 **Nom et prénom :** MASONDAHY Dolph Sandro  
 **Numéro étudiant :** ETU4168  
-**Binôme avec :** à compléter
+**Binôme avec :** tss
 
 ## Journal
 
@@ -38,13 +38,13 @@
 | 28 | 18/12 13h50 | Bonus | Recherche de la prochaine arrivée libre | `facd035` | Ylang 3 nuits dès le 10 janvier : 16 janvier | Horizon d'un an |
 | 29 | 18/12 13h54 | Bonus | Formulaire de recherche dans la page | `7c24950` | `curl` sur `/prochaine` |   |
 | 30 | 18/12 13h58 | Bonus | Déclencheur SQL anti-chevauchement | `3f0f3e4` | Second `INSERT` direct : `CHEVAUCHEMENT` | Défense en profondeur |
-| 31 | 18/12 14h06 | Doc | Notes du binôme, vérifications et captures | `34a9492` | `php verifications.php` : 96 essais, 0 échec |   |
+| 31 | 18/12 14h06 | Doc | Notes du binôme, vérifications et captures | `34a9492` | `php verifications.php` : 96 essais, 0 échec |   |
 | 32 | 18/12 14h18 | Refactor | Objets métier déplacés dans `Domain` | `2c7a99f` | 96 essais après déplacement | Un espace de noms par couche |
 | 33 | 18/12 14h22 | Refactor | Modèles d'accès aux données (`Models`) | `6545c46` | 96 essais | SQL des réservations regroupé dans un modèle |
 | 34 | 18/12 14h26 | Refactor | Services métier dans `Services` | `69e0da2` | 96 essais | Noms `*Service` |
 | 35 | 18/12 14h30 | Refactor | Configuration, helpers et middleware JSON | `929eeff` | `php -l` sur tout le projet | `.env` ignoré, `.env.example` fourni |
 | 36 | 18/12 14h34 | Refactor | Contrôleurs, routes et point d'entrée MVC | `e5c2f0e` | `/api/devis`, `/api/reservations`, annulation testés avec `curl` | Page HTML conservée dans `app/views` |
-| 37 | 18/12 14h38 | Refactor | Styles extraits dans `public/assets/css` | `fae76c7` | Page HTML + CSS : HTTP 200 | |
+| 37 | 18/12 14h38 | Refactor | Styles extraits dans `public/assets/css` | `fae76c7` | Page HTML + CSS : HTTP 200 |   |
 
 ## Relectures croisées
 

@@ -2,7 +2,7 @@
 
 **Nom et prénom :** MASONDAHY Dolph Sandro  
 **Numéro étudiant :** ETU4168  
-**Binôme avec :** à compléter
+**Binôme avec :** Tss
 
 ## Journal
 
