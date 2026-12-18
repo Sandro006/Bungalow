@@ -5,6 +5,10 @@ declare(strict_types=1);
 require __DIR__ . '/../vendor/autoload.php';
 
 use Bungalows\Base;
+use Bungalows\Bungalow;
+use Bungalows\Dates;
+use Bungalows\Demande;
+use Bungalows\Validation;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
 
@@ -29,31 +33,49 @@ function page(array $extra = []): void
 }
 
 /** Lit les champs du formulaire de demande de séjour. */
-function demande(): array
+function demande(): Demande
 {
     $d = Flight::request()->data;
-    return [
-        'id_bungalow' => (int) $d->id_bungalow,
-        'nom_client' => trim((string) $d->nom_client),
-        'email' => trim((string) $d->email),
-        'arrivee' => (string) $d->arrivee,
-        'depart' => (string) $d->depart,
-        'adultes' => (int) $d->adultes,
-        'enfants' => (int) $d->enfants,
-    ];
+    return Demande::depuis([
+        'id_bungalow' => $d->id_bungalow,
+        'nom_client' => $d->nom_client,
+        'email' => $d->email,
+        'arrivee' => $d->arrivee,
+        'depart' => $d->depart,
+        'adultes' => $d->adultes,
+        'enfants' => $d->enfants,
+    ], jourDuFormulaire());
 }
 
 /** Date du jour du formulaire (simulation). Par défaut : la vraie date du jour. */
 function jourDuFormulaire(): string
 {
     $jour = (string) (Flight::request()->data->jour ?: Flight::request()->query->jour);
-    return $jour !== '' ? $jour : date('Y-m-d');
+    return Dates::lire($jour) !== null ? $jour : date('Y-m-d');
 }
 
 Flight::route('GET /', fn () => page());
 
-// À AJOUTER PAR VOUS (voir tp-etudiant.md) :
-//   POST /devis          calcule et affiche le devis, ou les refus
+Flight::route('POST /devis', function () {
+    $demande = demande();
+    $bungalow = Bungalow::trouver(Base::ouvrir(), $demande->idBungalow);
+    $erreurs = Validation::controler($demande, $bungalow);
+
+    page([
+        'saisie' => $demande->champs(),
+        'resultat' => [
+            'erreurs' => $erreurs,
+            'lignes' => [],
+            'detail' => [],
+            'reservable' => false,
+        ],
+        'message' => $erreurs === []
+            ? ['type' => 'ok', 'texte' => 'Demande acceptable.']
+            : ['type' => 'erreur', 'texte' => 'Demande refusée.'],
+    ]);
+});
+
+// À AJOUTER ENSUITE (voir tp-etudiant.md) :
 //   POST /reserver       enregistre la réservation
 //   POST /annuler/@id    annule une réservation
 
