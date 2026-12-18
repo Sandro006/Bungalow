@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace Bungalows;
 
+use PDO;
+
 /** Calcul des prix d'un séjour (R5 à R12). */
 final class Tarification
 {
@@ -55,5 +57,98 @@ final class Tarification
             }
         }
         return 1;
+    }
+
+    /** Pourcentage de remise de longue durée (R8) : 10 % dès 7 nuits, 15 % dès 14. */
+    public function pourcentageLongueDuree(int $nuits): int
+    {
+        if ($nuits >= 14) {
+            return 15;
+        }
+        return $nuits >= 7 ? 10 : 0;
+    }
+
+    /**
+     * Pourcentage de remise de fidélité (R9) : 5 % dès 2 séjours terminés,
+     * 8 % dès 5. Elle ne s'applique pas si une nuit du séjour est de haute
+     * saison. Le courriel identifie le client, majuscules et espaces ignorés.
+     */
+    public function pourcentageFidelite(PDO $db, string $email, string $jour, bool $hauteSaison): int
+    {
+        if ($hauteSaison) {
+            return 0;
+        }
+        $requete = $db->prepare(
+            "SELECT COUNT(*)
+               FROM reservation
+              WHERE statut = 'CONFIRMEE'
+                AND depart <= :jour
+                AND lower(trim(email)) = lower(trim(:email))"
+        );
+        $requete->execute(['jour' => $jour, 'email' => $email]);
+        $sejours = (int) $requete->fetchColumn();
+
+        if ($sejours >= 5) {
+            return 8;
+        }
+        return $sejours >= 2 ? 5 : 0;
+    }
+
+    /**
+     * Choix de la remise (R10) : les remises ne se cumulent pas, la plus forte
+     * gagne. À égalité de pourcentage, la longue durée est retenue.
+     *
+     * @return array{type: string, pourcentage: int}
+     */
+    public function choisirRemise(int $longueDuree, int $fidelite): array
+    {
+        if ($longueDuree > 0 && $longueDuree >= $fidelite) {
+            return ['type' => 'longue durée', 'pourcentage' => $longueDuree];
+        }
+        if ($fidelite > 0) {
+            return ['type' => 'fidélité', 'pourcentage' => $fidelite];
+        }
+        return ['type' => 'aucune', 'pourcentage' => 0];
+    }
+
+    /** Devis complet d'une demande valide (R5 à R10, puis R11 et R12). */
+    public function devis(PDO $db, Demande $demande): Devis
+    {
+        $detail = $this->detail($demande->arrivee, $demande->depart);
+        $nuits = count($detail);
+        $sousTotal = array_sum($detail);
+
+        $hauteSaison = false;
+        foreach (array_keys($detail) as $nuit) {
+            if (Saison::estHaute($nuit)) {
+                $hauteSaison = true;
+                break;
+            }
+        }
+
+        $remise = $this->choisirRemise(
+            $this->pourcentageLongueDuree($nuits),
+            $this->pourcentageFidelite($db, $demande->email, $demande->jour, $hauteSaison),
+        );
+        $montantRemise = Arrondi::pourcent($sousTotal, $remise['pourcentage']);
+        $net = $sousTotal - $montantRemise;
+        $taxe = 2000 * $demande->adultes * min($nuits, 7);
+        $acompteEntier = Dates::ecartJours($demande->jour, $demande->arrivee) < 7;
+        $acompte = $acompteEntier
+            ? $net
+            : min($net, Arrondi::millierSuperieur(Arrondi::pourcent($net, 30)));
+
+        return new Devis(
+            $detail,
+            $sousTotal,
+            $remise['type'],
+            $remise['pourcentage'],
+            $montantRemise,
+            $net,
+            $taxe,
+            $net + $taxe,
+            $acompte,
+            $acompteEntier,
+        );
     }
 }
