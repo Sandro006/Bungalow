@@ -110,4 +110,35 @@ final class Tarification
         }
         return ['type' => 'aucune', 'pourcentage' => 0];
     }
+
+    /** Devis complet d'une demande valide (R5 à R10, puis R11 et R12). */
+    public function devis(PDO $db, Demande $demande): Devis
+    {
+        $detail = $this->detail($demande->arrivee, $demande->depart);
+        $nuits = count($detail);
+        $sousTotal = array_sum($detail);
+
+        $hauteSaison = false;
+        foreach (array_keys($detail) as $nuit) {
+            if (Saison::estHaute($nuit)) {
+                $hauteSaison = true;
+                break;
+            }
+        }
+
+        $remise = $this->choisirRemise(
+            $this->pourcentageLongueDuree($nuits),
+            $this->pourcentageFidelite($db, $demande->email, $demande->jour, $hauteSaison),
+        );
+        $montantRemise = Arrondi::pourcent($sousTotal, $remise['pourcentage']);
+
+        return new Devis(
+            $detail,
+            $sousTotal,
+            $remise['type'],
+            $remise['pourcentage'],
+            $montantRemise,
+            $sousTotal - $montantRemise,
+        );
+    }
 }
