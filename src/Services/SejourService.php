@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace Bungalows;
+namespace Bungalows\Services;
 
 use Bungalows\Domain\Demande;
 use Bungalows\Domain\Evaluation;
@@ -10,7 +10,7 @@ use Bungalows\Models\Bungalow;
 use PDO;
 
 /** Analyse complète d'une demande de séjour : validité, minimum, disponibilité, devis. */
-final class Sejour
+final class SejourService
 {
     /**
      * Ordre des contrôles (section 2.4) :
@@ -29,7 +29,7 @@ final class Sejour
             return new Evaluation($erreurs);
         }
 
-        $tarification = new Tarification($bungalow->prixBase);
+        $tarification = new TarificationService($bungalow->prixBase);
         $nuits = $demande->nuits();
         $minimum = $tarification->sejourMinimal($demande->arrivee, $demande->depart);
 
@@ -44,7 +44,7 @@ final class Sejour
         }
 
         if ($verifierDisponibilite
-            && Disponibilite::occupe($db, $demande->idBungalow, $demande->arrivee, $demande->depart)
+            && DisponibiliteService::occupe($db, $demande->idBungalow, $demande->arrivee, $demande->depart)
         ) {
             $erreurs[] = 'Bungalow indisponible : une réservation ou une fermeture couvre cette période.';
         }

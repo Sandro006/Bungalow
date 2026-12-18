@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace Bungalows;
+namespace Bungalows\Services;
 
 use Bungalows\Domain\Arrondi;
 use Bungalows\Domain\Dates;
@@ -11,7 +11,7 @@ use Bungalows\Models\Reservation as ReservationModel;
 use PDO;
 
 /** Annulation d'une réservation et calcul de la pénalité (R13, R14). */
-final class Annulation
+final class AnnulationService
 {
     /**
      * Pourcentage de pénalité selon le nombre de jours entre l'annulation et

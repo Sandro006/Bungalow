@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace Bungalows;
+namespace Bungalows\Services;
 
 use Bungalows\Domain\Dates;
 use Bungalows\Models\Fermeture;
@@ -9,7 +9,7 @@ use Bungalows\Models\Reservation;
 use PDO;
 
 /** Disponibilité d'un bungalow sur une période (R2). */
-final class Disponibilite
+final class DisponibiliteService
 {
     /**
      * Nombre de séjours confirmés et de fermetures qui partagent au moins une

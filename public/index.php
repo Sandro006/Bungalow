@@ -4,17 +4,17 @@ declare(strict_types=1);
 // Lancer : php -S localhost:8000 -t public   (depuis le dossier du projet)
 require __DIR__ . '/../vendor/autoload.php';
 
-use Bungalows\Annulation;
+use Bungalows\Services\AnnulationService;
 use Bungalows\Base;
 use Bungalows\Domain\Dates;
 use Bungalows\Domain\Demande;
 use Bungalows\Domain\Evaluation;
 use Bungalows\Domain\RefusException;
-use Bungalows\Disponibilite;
+use Bungalows\Services\DisponibiliteService;
 use Bungalows\Models\Bungalow;
 use Bungalows\Models\Reservation as ReservationModel;
-use Bungalows\Reservation;
-use Bungalows\Sejour;
+use Bungalows\Services\ReservationService;
+use Bungalows\Services\SejourService;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
 
@@ -98,7 +98,7 @@ Flight::route('GET /', fn () => page());
 
 Flight::route('POST /devis', function () {
     $demande = demande();
-    $evaluation = Sejour::evaluer(Base::ouvrir(), $demande);
+    $evaluation = SejourService::evaluer(Base::ouvrir(), $demande);
 
     page([
         'saisie' => $demande->champs(),
@@ -112,7 +112,7 @@ Flight::route('POST /devis', function () {
 Flight::route('POST /reserver', function () {
     $demande = demande();
     try {
-        $reservation = Reservation::reserver(Base::ouvrir(), $demande);
+        $reservation = ReservationService::reserver(Base::ouvrir(), $demande);
         page([
             'saisie' => $demande->champs(),
             'message' => [
@@ -146,14 +146,14 @@ Flight::route('POST /prochaine', function () {
         page(['message' => ['type' => 'erreur', 'texte' => 'Date de début invalide.']]);
         return;
     }
-    $date = Disponibilite::prochaineArrivee(Base::ouvrir(), (int) $d->id_bungalow, $nuits, $debut);
+    $date = DisponibiliteService::prochaineArrivee(Base::ouvrir(), (int) $d->id_bungalow, $nuits, $debut);
     page(['message' => $date === null
         ? ['type' => 'erreur', 'texte' => 'Aucune arrivée libre dans l’horizon d’un an.']
         : ['type' => 'ok', 'texte' => sprintf('Première arrivée libre : %s pour %d nuit(s).', $date, $nuits)]]);
 });
 
 Flight::route('POST /annuler/@id', function ($id) {    try {
-        $resultat = Annulation::annuler(Base::ouvrir(), (int) $id, jourDuFormulaire());
+        $resultat = AnnulationService::annuler(Base::ouvrir(), (int) $id, jourDuFormulaire());
         page([
             'message' => [
                 'type' => 'ok',

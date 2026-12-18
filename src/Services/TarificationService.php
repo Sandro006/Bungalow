@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace Bungalows;
+namespace Bungalows\Services;
 
 use Bungalows\Domain\Arrondi;
 use Bungalows\Domain\Dates;
@@ -12,7 +12,7 @@ use Bungalows\Models\Reservation;
 use PDO;
 
 /** Calcul des prix d'un séjour (R5 à R12). */
-final class Tarification
+final class TarificationService
 {
     public function __construct(private readonly int $prixBase)
     {

@@ -16,9 +16,9 @@ declare(strict_types=1);
 require __DIR__ . '/vendor/autoload.php';
 
 use Bungalows\Domain\Demande;
-use Bungalows\Disponibilite;
+use Bungalows\Services\DisponibiliteService;
 use Bungalows\Domain\RefusException;
-use Bungalows\Reservation;
+use Bungalows\Services\ReservationService;
 
 $chemin = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'bungalows-concurrence.sqlite';
 
@@ -65,8 +65,8 @@ baseNeuve($chemin);
 $a = connexion($chemin);
 $b = connexion($chemin);
 
-echo 'La connexion A voit ' . Disponibilite::conflits($a, 2, '2027-04-10', '2027-04-13') . " conflit(s).\n";
-echo 'La connexion B voit ' . Disponibilite::conflits($b, 2, '2027-04-10', '2027-04-13') . " conflit(s).\n";
+echo 'La connexion A voit ' . DisponibiliteService::conflits($a, 2, '2027-04-10', '2027-04-13') . " conflit(s).\n";
+echo 'La connexion B voit ' . DisponibiliteService::conflits($b, 2, '2027-04-10', '2027-04-13') . " conflit(s).\n";
 
 inserer($a, 'Client A');
 inserer($b, 'Client B');
@@ -85,7 +85,7 @@ $b = connexion($chemin);
 $demande = new Demande(2, 'Client B', 'essai@exemple.mg', '2027-04-10', '2027-04-13', 2, 0, '2026-12-18');
 
 $a->exec('BEGIN IMMEDIATE');
-echo 'A commence une transaction immédiate et voit ' . Disponibilite::conflits($a, 2, '2027-04-10', '2027-04-13') . " conflit(s).\n";
+echo 'A commence une transaction immédiate et voit ' . DisponibiliteService::conflits($a, 2, '2027-04-10', '2027-04-13') . " conflit(s).\n";
 
 try {
     $b->exec('BEGIN IMMEDIATE');
@@ -99,7 +99,7 @@ $a->exec('COMMIT');
 echo "A termine et valide sa réservation.\n";
 
 try {
-    Reservation::reserver($b, $demande);
+    ReservationService::reserver($b, $demande);
     echo "ERREUR : la seconde réservation a été acceptée.\n";
 } catch (RefusException $e) {
     echo 'La méthode protégée refuse B : ' . implode(' | ', $e->erreurs) . "\n";

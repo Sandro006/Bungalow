@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace Bungalows;
+namespace Bungalows\Services;
 
 use Bungalows\Domain\Demande;
 use Bungalows\Domain\Devis;
@@ -11,7 +11,7 @@ use PDO;
 use Throwable;
 
 /** Enregistrement d'une réservation (R15). */
-final class Reservation
+final class ReservationService
 {
     /**
      * Refait tous les contrôles et le devis, puis insère la réservation dans
@@ -25,7 +25,7 @@ final class Reservation
     {
         $db->exec('BEGIN IMMEDIATE');
         try {
-            $evaluation = Sejour::evaluer($db, $demande);
+            $evaluation = SejourService::evaluer($db, $demande);
             if (!$evaluation->acceptable() || $evaluation->devis === null) {
                 throw new RefusException($evaluation->erreurs);
             }
