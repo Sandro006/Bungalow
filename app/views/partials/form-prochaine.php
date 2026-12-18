@@ -1,7 +1,6 @@
 <section class="card card--accent">
   <div class="card__header">
     <div>
-      <span class="pill pill--info">Bonus</span>
       <h2 class="card__title">Prochaine arrivée libre</h2>
       <p class="card__desc">Trouvez le premier créneau disponible pour un séjour consécutif.</p>
     </div>

@@ -15,7 +15,7 @@ $ar = static fn (int|float|string $n): string => number_format((int) $n, 0, ',',
   <header class="topbar">
     <div class="topbar__inner">
       <div class="topbar__brand">
-        <span class="topbar__logo" aria-hidden="true">🌴</span>
+        <span class="topbar__logo" aria-hidden="true">S</span>
         <div>
           <strong class="topbar__title">Bungalows de Nosy Be</strong>
           <span class="topbar__subtitle">Simulateur de réservation &amp; tarification</span>
